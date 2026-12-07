@@ -19,7 +19,7 @@ const folders: string[] = []
  * A fresh empty folder to work in
  */
 const folder = (): string => {
-  const path = mkdtempSync(join(tmpdir(), 'create-netify-'))
+  const path = mkdtempSync(join(tmpdir(), 'netify-create-'))
   folders.push(path)
   return path
 }

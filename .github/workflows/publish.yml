@@ -27,7 +27,7 @@ jobs:
         run: |
           version="$(bun -e 'console.log((await Bun.file("package.json").json()).version)')"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
-          if curl -sf "https://registry.npmjs.org/create-netify/${version}" > /dev/null; then
+          if curl -sf "https://registry.npmjs.org/@netifyjs/create/${version}" > /dev/null; then
             echo "Version ${version} is already on npm"
             echo "new=false" >> "$GITHUB_OUTPUT"
           else

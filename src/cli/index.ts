@@ -116,7 +116,7 @@ export class Cli {
     ])
 
     return [
-      'Usage: bun create netify [folder] [options]',
+      'Usage: bun create @netifyjs [folder] [options]',
       '',
       'Options:',
       '  -k, --kind <kind>      server or client, server by default',
@@ -253,7 +253,7 @@ export class Cli {
       return
     }
 
-    intro('create-netify')
+    intro('@netifyjs/create')
     const directory = this.options.directory ?? (await this.askDirectory())
     const reason = await Project.refusal(directory)
     if (reason !== null) throw new Error(reason)

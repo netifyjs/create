@@ -48,7 +48,7 @@ test('reads the folder, side, starter and switches', (): void => {
 })
 
 test('stops with a reason when it cannot ask what is missing', async (): Promise<void> => {
-  const folder = `${Bun.env['TMPDIR'] ?? '/tmp'}/create-netify-${String(Date.now())}`
+  const folder = `${Bun.env['TMPDIR'] ?? '/tmp'}/netify-create-${String(Date.now())}`
 
   expect<string>((await caught(unattended([]))).message).toBe(
     'Folder is missing',

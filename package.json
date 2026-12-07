@@ -1,10 +1,10 @@
 {
-  "name": "create-netify",
-  "description": "Starts a new Netify server project with bun create netify",
+  "name": "@netifyjs/create",
+  "description": "Starts a new Netify server or client with bun create @netifyjs",
   "version": "1.0.0-beta.1",
   "type": "module",
   "bin": {
-    "create-netify": "src/index.ts"
+    "netify-create": "src/index.ts"
   },
   "files": [
     "src",

@@ -7,14 +7,14 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/create-netify"><img alt="npm" src="https://img.shields.io/npm/v/create-netify?color=000&labelColor=000" /></a>
+  <a href="https://www.npmjs.com/package/@netifyjs/create"><img alt="npm" src="https://img.shields.io/npm/v/@netifyjs/create?color=000&labelColor=000" /></a>
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-000?labelColor=000" /></a>
 </p>
 
 Sets up a new [Netify](https://github.com/netifyjs/netify) project.
 
 ```sh
-bun create netify
+bun create @netifyjs
 ```
 
 Pick a server or a client, pick a starter, untick any extras you don't want. You end up with a project that's installed and has its first commit.
@@ -49,10 +49,10 @@ Strict TypeScript, ESLint, Prettier and tests. They're all on unless you untick 
 Flags skip the questions, which helps in CI:
 
 ```sh
-bun create netify my-bot -k client -t smartfox --no-prettier --no-git
+bun create @netifyjs my-bot -k client -t smartfox --no-prettier --no-git
 ```
 
-`bun create netify --help` lists them all.
+`bun create @netifyjs --help` lists them all.
 
 ## Licence
 

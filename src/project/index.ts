@@ -218,7 +218,7 @@ export class Project {
    */
   public async commit(): Promise<void> {
     await this.run(
-      ['git', 'commit', '--quiet', '--message', 'Start from create-netify'],
+      ['git', 'commit', '--quiet', '--message', 'Start from @netifyjs/create'],
       'Git commit failed',
     )
   }
