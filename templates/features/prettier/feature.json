@@ -1,0 +1,9 @@
+{
+  "scripts": {
+    "format": "bun --bun prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1"
+  },
+  "check": "bun --bun prettier --check ."
+}

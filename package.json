@@ -1,0 +1,61 @@
+{
+  "name": "create-netify",
+  "description": "Starts a new Netify server project with bun create netify",
+  "version": "1.0.0-beta.1",
+  "type": "module",
+  "bin": {
+    "create-netify": "src/index.ts"
+  },
+  "files": [
+    "src",
+    "templates"
+  ],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "bun --bun tsc --noEmit",
+    "lint": "bun --bun eslint .",
+    "format": "bun --bun prettier --write .",
+    "check": "bun run typecheck && bun run lint && bun --bun prettier --check . && bun test"
+  },
+  "engines": {
+    "bun": ">=1.2.0"
+  },
+  "author": "Sxip",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://netifyjs.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/netifyjs/create.git"
+  },
+  "bugs": {
+    "url": "https://github.com/netifyjs/create/issues"
+  },
+  "keywords": [
+    "bun",
+    "netify",
+    "create",
+    "scaffold",
+    "template",
+    "game-server"
+  ],
+  "dependencies": {
+    "@clack/core": "^1.6.0",
+    "@clack/prompts": "^1.9.0",
+    "validate-npm-package-name": "^8.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/bun": "^1.4.5",
+    "@types/validate-npm-package-name": "^4.0.2",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-import-x": "^4.18.1",
+    "jiti": "^2.7.0",
+    "prettier": "^3.10.1",
+    "typescript": "^6",
+    "typescript-eslint": "^8.74.0"
+  }
+}

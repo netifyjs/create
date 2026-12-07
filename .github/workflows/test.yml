@@ -1,0 +1,70 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .tool-versions
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun run check
+
+  starter:
+    name: ${{ matrix.kind }} ${{ matrix.template }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { kind: server, template: tcp }
+          - { kind: server, template: websocket }
+          - { kind: server, template: udp }
+          - { kind: server, template: reliable }
+          - { kind: server, template: http }
+          - { kind: server, template: smartfox }
+          - { kind: server, template: smartfox-pro }
+          - { kind: server, template: photon }
+          - { kind: server, template: sharded }
+          - { kind: client, template: tcp }
+          - { kind: client, template: websocket }
+          - { kind: client, template: udp }
+          - { kind: client, template: reliable }
+          - { kind: client, template: http }
+          - { kind: client, template: smartfox }
+          - { kind: client, template: smartfox-pro }
+          - { kind: client, template: photon }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .tool-versions
+
+      - run: bun install --frozen-lockfile
+
+      - name: Create a project
+        run: bun src/index.ts "${RUNNER_TEMP}/app" --kind "${{ matrix.kind }}" --template "${{ matrix.template }}" --no-git
+
+      - name: Check the project
+        working-directory: ${{ runner.temp }}/app
+        run: bun run check
