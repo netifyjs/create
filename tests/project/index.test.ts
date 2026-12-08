@@ -1,11 +1,5 @@
 import { afterEach, expect, test } from 'bun:test'
-import {
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs'
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -36,10 +30,7 @@ const starter = (name: string, kind: Kind = 'server'): Template => {
   return template
 }
 
-const versions = new Map<string, string>([
-  ['@netifyjs/netify', '1.2.3'],
-  ['@netifyjs/protocol', '4.5.6'],
-])
+const versions = new Map<string, string>([['@netifyjs/netify', '1.2.3']])
 
 afterEach((): void => {
   for (const path of folders.splice(0)) {
@@ -49,7 +40,7 @@ afterEach((): void => {
 
 test('writes a starter with its name, packages and gitignore', async (): Promise<void> => {
   const directory = join(folder(), 'my-game')
-  const project = new Project(directory, starter('smartfox'), Feature.all)
+  const project = new Project(directory, starter('websocket'), Feature.all)
 
   await project.write(versions)
   const manifest = (await Bun.file(join(directory, 'package.json')).json()) as {
@@ -61,21 +52,17 @@ test('writes a starter with its name, packages and gitignore', async (): Promise
   expect<string>(manifest.name).toBe('my-game')
   expect<Record<string, string>>(manifest.dependencies).toEqual({
     '@netifyjs/netify': '^1.2.3',
-    '@netifyjs/protocol': '^4.5.6',
   })
   expect<boolean>(existsSync(join(directory, '.gitignore'))).toBe(true)
   expect<boolean>(existsSync(join(directory, 'gitignore'))).toBe(false)
-  expect<boolean>(existsSync(join(directory, '.env'))).toBe(false)
   expect<string | undefined>(manifest.scripts['check']).toBe(
     'bun run typecheck && bun run lint && bun --bun prettier --check . && bun test',
   )
 
   const bot = join(folder(), 'my-bot')
-  await new Project(bot, starter('smartfox', 'client'), Feature.all).write(
-    versions,
-  )
+  await new Project(bot, starter('tcp', 'client'), Feature.all).write(versions)
   expect<string>(await Bun.file(join(bot, 'src', 'index.ts')).text()).toContain(
-    'SmartFoxClient',
+    'ChatClient',
   )
 })
 
@@ -107,28 +94,6 @@ test('leaves out the extras nobody picked', async (): Promise<void> => {
     '@types/bun',
     'typescript',
   ])
-})
-
-test('fills a starter env file with fresh secrets', async (): Promise<void> => {
-  const first = join(folder(), 'first')
-  const second = join(folder(), 'second')
-
-  await new Project(first, starter('photon'), Feature.all).write(versions)
-  await new Project(second, starter('photon'), Feature.all).write(versions)
-  const secrets = [first, second].flatMap((directory: string): string[] =>
-    [
-      ...readFileSync(join(directory, '.env'), 'utf8').matchAll(
-        /=([0-9a-f]{64})$/gm,
-      ),
-    ].map((match: RegExpMatchArray): string => match[1] ?? ''),
-  )
-
-  expect<boolean>(existsSync(join(first, 'env'))).toBe(false)
-  expect<number>(secrets.length).toBe(4)
-  expect<number>(new Set<string>(secrets).size).toBe(4)
-  expect<string>(await Bun.file(join(first, '.gitignore')).text()).toContain(
-    '.env',
-  )
 })
 
 test('turns down a bad name or a folder with files in it', async (): Promise<void> => {

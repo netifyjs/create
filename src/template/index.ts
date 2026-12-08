@@ -32,25 +32,6 @@ export class Template {
     Template.of('server', 'http', 'HTTP server', 'JSON API with routes', [
       'netify',
     ]),
-    Template.of('server', 'smartfox', 'SmartFoxServer 2X', 'zones and rooms', [
-      'netify',
-      'protocol',
-    ]),
-    Template.of(
-      'server',
-      'smartfox-pro',
-      'SmartFoxServer Pro',
-      'zones, rooms and extensions',
-      ['netify', 'protocol'],
-    ),
-    Template.of('server', 'photon', 'Photon server', 'name, master and game', [
-      'netify',
-      'protocol',
-    ]),
-    Template.of('server', 'sharded', 'Sharded SmartFox', 'zones over cores', [
-      'netify',
-      'protocol',
-    ]),
     Template.of('client', 'tcp', 'TCP chat client', 'types lines to the room', [
       'netify',
     ]),
@@ -76,24 +57,6 @@ export class Template {
       ['netify'],
     ),
     Template.of('client', 'http', 'HTTP client', 'calls an API', ['netify']),
-    Template.of(
-      'client',
-      'smartfox',
-      'SmartFoxServer 2X bot',
-      'logs in and scores',
-      ['netify', 'protocol'],
-    ),
-    Template.of(
-      'client',
-      'smartfox-pro',
-      'SmartFoxServer Pro bot',
-      'logs in and scores',
-      ['netify', 'protocol'],
-    ),
-    Template.of('client', 'photon', 'Photon bot', 'joins a room and chats', [
-      'netify',
-      'protocol',
-    ]),
   ]
 
   /**

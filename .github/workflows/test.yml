@@ -41,18 +41,11 @@ jobs:
           - { kind: server, template: udp }
           - { kind: server, template: reliable }
           - { kind: server, template: http }
-          - { kind: server, template: smartfox }
-          - { kind: server, template: smartfox-pro }
-          - { kind: server, template: photon }
-          - { kind: server, template: sharded }
           - { kind: client, template: tcp }
           - { kind: client, template: websocket }
           - { kind: client, template: udp }
           - { kind: client, template: reliable }
           - { kind: client, template: http }
-          - { kind: client, template: smartfox }
-          - { kind: client, template: smartfox-pro }
-          - { kind: client, template: photon }
     steps:
       - uses: actions/checkout@v4
 

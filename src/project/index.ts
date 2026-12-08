@@ -1,5 +1,4 @@
-import { randomBytes } from 'node:crypto'
-import { cp, readdir, rename, rm } from 'node:fs/promises'
+import { cp, readdir, rename } from 'node:fs/promises'
 import { basename, join, relative, resolve } from 'node:path'
 import validate from 'validate-npm-package-name'
 
@@ -130,7 +129,6 @@ export class Project {
       join(this.directory, 'gitignore'),
       join(this.directory, '.gitignore'),
     )
-    await this.secrets()
 
     const path = join(this.directory, 'package.json')
     const manifest = (await Bun.file(path).json()) as PackageJson
@@ -180,22 +178,6 @@ export class Project {
           left.localeCompare(right),
       ),
     )
-  }
-
-  /**
-   * Turns a starter's env file into .env with fresh secrets
-   */
-  private async secrets(): Promise<void> {
-    const source = Bun.file(join(this.directory, 'env'))
-    if (!(await source.exists())) return
-
-    const text = await source.text()
-    const filled = text.replaceAll('{{secret}}', (): string =>
-      randomBytes(32).toString('hex'),
-    )
-
-    await Bun.write(join(this.directory, '.env'), filled)
-    await rm(join(this.directory, 'env'))
   }
 
   /**

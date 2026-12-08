@@ -26,17 +26,13 @@ bun run dev
 
 ## Starters
 
-| Name           | Server                        | Client                         |
-| -------------- | ----------------------------- | ------------------------------ |
-| `tcp`          | Chat room                     | Chats from the terminal        |
-| `websocket`    | Chat room for browsers        | Chats over WebSocket           |
-| `udp`          | Echo server                   | Sends lines, prints replies    |
-| `reliable`     | Game server on reliable UDP   | Chats and moves around         |
-| `http`         | JSON API                      | Calls the API                  |
-| `smartfox`     | SmartFoxServer 2X             | Bot that logs in and scores    |
-| `smartfox-pro` | SmartFoxServer Pro            | Same bot for Pro               |
-| `photon`       | Photon server                 | Bot that joins a room          |
-| `sharded`      | SmartFoxServer 2X on every core |                              |
+| Name        | Server                      | Client                      |
+| ----------- | --------------------------- | --------------------------- |
+| `tcp`       | Chat room                   | Chats from the terminal     |
+| `websocket` | Chat room for browsers      | Chats over WebSocket        |
+| `udp`       | Echo server                 | Sends lines, prints replies |
+| `reliable`  | Game server on reliable UDP | Chats and moves around      |
+| `http`      | JSON API                    | Calls the API               |
 
 A client talks to the server with the same name. Start the server in one terminal and the client in another.
 
@@ -49,7 +45,7 @@ Strict TypeScript, ESLint, Prettier and tests. They're all on unless you untick 
 Flags skip the questions, which helps in CI:
 
 ```sh
-bun create @netifyjs my-bot -k client -t smartfox --no-prettier --no-git
+bun create @netifyjs my-bot -k client -t tcp --no-prettier --no-git
 ```
 
 `bun create @netifyjs --help` lists them all.

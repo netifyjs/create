@@ -60,16 +60,12 @@ test('stops with a reason when it cannot ask what is missing', async (): Promise
     (await caught(unattended([folder, '-t', 'carrier-pigeon']))).message,
   ).toBe('Template is unknown')
   expect<string>(
-    (await caught(unattended([folder, '-k', 'client', '-t', 'sharded'])))
-      .message,
-  ).toBe('Template is unknown')
-  expect<string>(
     (await caught(unattended([folder, '-k', 'both', '-t', 'tcp']))).message,
   ).toBe('Kind is unknown')
 })
 
 test('lists both sides and their starters in the help', (): void => {
   expect<string>(Cli.usage).toContain('Templates for --kind client:')
-  expect<string>(Cli.usage).toContain('SmartFoxServer Pro bot')
+  expect<string>(Cli.usage).toContain('Reliable UDP client')
   expect<string>(Cli.usage).toContain('--no-install')
 })
