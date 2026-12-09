@@ -90,7 +90,9 @@ const running: ChatServer[] = []
 
 afterEach(async (): Promise<void> => {
   await Promise.all(
-    running.splice(0).map((server: ChatServer): Promise<void> => server.stop()),
+    running
+      .splice(0)
+      .map((server: ChatServer): Promise<void> => server.drain()),
   )
 })
 

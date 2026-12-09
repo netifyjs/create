@@ -12,6 +12,16 @@ import { GameHandler, type Listener } from '../game/index.ts'
  */
 export class GameClient {
   /**
+   * Milliseconds of silence before dropping the server
+   */
+  public static readonly peerTimeout: number = 10_000
+
+  /**
+   * Biggest message accepted from the server
+   */
+  public static readonly maxMessageSize: number = 64 * 1024
+
+  /**
    * The socket
    */
   private readonly channel: DatagramChannel
@@ -55,7 +65,20 @@ export class GameClient {
     const game = new GameHandler(listener)
 
     const { channel, peer } = await new ReliableBootstrap()
-      .options({ lanes: GameHandler.lanes })
+      .options({
+        /**
+         * Delivery lanes shared with the server
+         */
+        lanes: GameHandler.lanes,
+        /**
+         * Silence before dropping the server
+         */
+        timeout: GameClient.peerTimeout,
+        /**
+         * Largest assembled message accepted
+         */
+        maxMessageSize: GameClient.maxMessageSize,
+      })
       .handler((child: DatagramChannel): void => {
         child.pipeline.addLast<GameHandler>('game', game)
       })

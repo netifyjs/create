@@ -6,7 +6,7 @@ const running: ApiServer[] = []
 
 afterEach(async (): Promise<void> => {
   await Promise.all(
-    running.splice(0).map((server: ApiServer): Promise<void> => server.stop()),
+    running.splice(0).map((server: ApiServer): Promise<void> => server.drain()),
   )
 })
 

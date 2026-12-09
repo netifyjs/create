@@ -13,6 +13,26 @@ import { GameHandler } from '../game/index.ts'
  */
 export class GameServer {
   /**
+   * Peers allowed at once
+   */
+  public static readonly maxPeers: number = 1024
+
+  /**
+   * Peers allowed from one IP
+   */
+  public static readonly maxPeersPerAddress: number = 16
+
+  /**
+   * Milliseconds of silence before dropping a peer
+   */
+  public static readonly peerTimeout: number = 10_000
+
+  /**
+   * Biggest message a player may send
+   */
+  public static readonly maxMessageSize: number = 64 * 1024
+
+  /**
    * The bound socket and its reliable handler
    */
   private readonly server: ReliableServer
@@ -42,7 +62,28 @@ export class GameServer {
     const players = new Map<ReliablePeer, number>()
 
     const server = await new ReliableBootstrap()
-      .options({ lanes: GameHandler.lanes })
+      .options({
+        /**
+         * Delivery lanes shared with clients
+         */
+        lanes: GameHandler.lanes,
+        /**
+         * Cap on connected peers
+         */
+        maxPeers: GameServer.maxPeers,
+        /**
+         * Cap on peers from one IP
+         */
+        maxPeersPerAddress: GameServer.maxPeersPerAddress,
+        /**
+         * Silence before dropping a peer
+         */
+        timeout: GameServer.peerTimeout,
+        /**
+         * Largest assembled message accepted
+         */
+        maxMessageSize: GameServer.maxMessageSize,
+      })
       .handler((channel: DatagramChannel): void => {
         channel.pipeline.addLast<GameHandler>('game', new GameHandler(players))
       })

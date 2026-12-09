@@ -6,6 +6,6 @@ console.log(`Try curl localhost:${String(server.port)}/health`)
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, (): void => {
-    void server.stop()
+    void server.drain()
   })
 }

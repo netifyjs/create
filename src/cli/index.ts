@@ -10,6 +10,8 @@ import {
 import { relative } from 'node:path'
 import { parseArgs } from 'node:util'
 
+import manifest from '../../package.json' with { type: 'json' }
+
 import { Feature } from '../feature/index.ts'
 import { Project } from '../project/index.ts'
 import { type Choice, Palette, Prompts } from '../prompt/index.ts'
@@ -48,6 +50,10 @@ export type CliOptions = {
    * Whether to print usage and stop
    */
   readonly help: boolean
+  /**
+   * Whether to print the version and stop
+   */
+  readonly version: boolean
 }
 
 /**
@@ -128,6 +134,7 @@ export class Cli {
       '  --no-install           skip bun install',
       '  --no-git               skip git init',
       '  -h, --help             show this help',
+      '  -v, --version          show the version',
       ...sections,
     ].join('\n')
   }
@@ -190,6 +197,10 @@ export class Cli {
          * Prints usage
          */
         help: { type: 'boolean', short: 'h', default: false },
+        /**
+         * Prints the version
+         */
+        version: { type: 'boolean', short: 'v', default: false },
       },
     })
 
@@ -211,6 +222,7 @@ export class Cli {
       install: values.install ?? null,
       git: values.git ?? null,
       help: values.help,
+      version: values.version,
     }
   }
 
@@ -250,6 +262,11 @@ export class Cli {
   public async run(): Promise<void> {
     if (this.options.help) {
       console.log(Cli.usage)
+      return
+    }
+
+    if (this.options.version) {
+      console.log(manifest.version)
       return
     }
 

@@ -19,6 +19,11 @@ export class ChatClient {
   public static readonly maxLineLength: number = 1024
 
   /**
+   * Milliseconds to wait for the connection
+   */
+  public static readonly connectTimeout: number = 10_000
+
+  /**
    * The connection
    */
   private readonly channel: Channel
@@ -42,6 +47,12 @@ export class ChatClient {
     listener: Listener,
   ): Promise<ChatClient> {
     const channel = await new Bootstrap()
+      .options({
+        /**
+         * Deadline to establish the socket
+         */
+        connectTimeout: ChatClient.connectTimeout,
+      })
       .handler((child: Channel): void => {
         child.pipeline
           .addLast<LineBasedFrameDecoder>(

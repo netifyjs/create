@@ -22,6 +22,26 @@ export class ChatServer {
   public static readonly maxPayloadLength: number = 64 * 1024
 
   /**
+   * Open connections allowed at once
+   */
+  public static readonly maxConnections: number = 10_000
+
+  /**
+   * Open connections allowed from one IP
+   */
+  public static readonly maxConnectionsPerAddress: number = 16
+
+  /**
+   * Seconds of silence before closing a socket
+   */
+  public static readonly idleTimeout: number = 60
+
+  /**
+   * Milliseconds given to open connections on shutdown
+   */
+  public static readonly drainTimeout: number = 5000
+
+  /**
    * The listening server
    */
   private readonly server: WebSocketServer
@@ -48,6 +68,18 @@ export class ChatServer {
          * Largest frame accepted
          */
         maxPayloadLength: ChatServer.maxPayloadLength,
+        /**
+         * Cap on open connections
+         */
+        maxConnections: ChatServer.maxConnections,
+        /**
+         * Cap on connections from one IP
+         */
+        maxConnectionsPerAddress: ChatServer.maxConnectionsPerAddress,
+        /**
+         * Seconds of silence before closing a socket
+         */
+        idleTimeout: ChatServer.idleTimeout,
       })
       .childHandler((channel: WebSocketChannel): void => {
         channel.pipeline.addLast<ChatHandler>('chat', new ChatHandler())
@@ -79,9 +111,15 @@ export class ChatServer {
   }
 
   /**
-   * Lets clients finish, then closes everything
+   * Stops accepting and lets open connections finish
+   * @param timeout milliseconds before remaining connections close
    */
-  public async stop(): Promise<void> {
-    await this.server.shutdownGracefully(5000)
+  public async drain(timeout: number = ChatServer.drainTimeout): Promise<void> {
+    await this.server.drain({
+      /**
+       * Milliseconds before remaining connections close
+       */
+      timeout,
+    })
   }
 }

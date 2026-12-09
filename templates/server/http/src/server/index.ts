@@ -20,6 +20,31 @@ export class ApiServer {
   public static readonly maxContentLength: number = 64 * 1024
 
   /**
+   * Open connections allowed at once
+   */
+  public static readonly maxConnections: number = 10_000
+
+  /**
+   * Open connections allowed from one IP
+   */
+  public static readonly maxConnectionsPerAddress: number = 32
+
+  /**
+   * Milliseconds a new connection gets to send its first bytes
+   */
+  public static readonly firstReadTimeout: number = 10_000
+
+  /**
+   * Milliseconds of silence before closing a keep-alive connection
+   */
+  public static readonly idleTimeout: number = 60_000
+
+  /**
+   * Milliseconds given to open connections on shutdown
+   */
+  public static readonly drainTimeout: number = 5000
+
+  /**
    * The listening socket
    */
   private readonly server: ServerChannel
@@ -39,6 +64,26 @@ export class ApiServer {
     const api = new ApiHandler(new ConsoleLogger())
 
     const server = await new ServerBootstrap()
+      .options({
+        /**
+         * Cap on open connections
+         */
+        maxConnections: ApiServer.maxConnections,
+        /**
+         * Cap on connections from one IP
+         */
+        maxConnectionsPerAddress: ApiServer.maxConnectionsPerAddress,
+      })
+      .childOptions({
+        /**
+         * Deadline for the first bytes on a new connection
+         */
+        firstReadTimeout: ApiServer.firstReadTimeout,
+        /**
+         * Silence before closing a keep-alive connection
+         */
+        idleTimeout: ApiServer.idleTimeout,
+      })
       .childHandler((channel: Channel): void => {
         channel.pipeline
           .addLast<HttpServerCodec>('codec', new HttpServerCodec())
@@ -61,9 +106,15 @@ export class ApiServer {
   }
 
   /**
-   * Lets requests finish, then closes everything
+   * Stops accepting and lets open requests finish
+   * @param timeout milliseconds before remaining connections close
    */
-  public async stop(): Promise<void> {
-    await this.server.shutdownGracefully(5000)
+  public async drain(timeout: number = ApiServer.drainTimeout): Promise<void> {
+    await this.server.drain({
+      /**
+       * Milliseconds before remaining connections close
+       */
+      timeout,
+    })
   }
 }

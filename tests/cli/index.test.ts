@@ -35,6 +35,7 @@ test('reads the folder, side, starter and switches', (): void => {
     install: false,
     git: false,
     help: false,
+    version: false,
   })
   expect<CliOptions>(Cli.parse([])).toEqual({
     directory: null,
@@ -44,6 +45,7 @@ test('reads the folder, side, starter and switches', (): void => {
     install: null,
     git: null,
     help: false,
+    version: false,
   })
 })
 
@@ -68,4 +70,5 @@ test('lists both sides and their starters in the help', (): void => {
   expect<string>(Cli.usage).toContain('Templates for --kind client:')
   expect<string>(Cli.usage).toContain('Reliable UDP client')
   expect<string>(Cli.usage).toContain('--no-install')
+  expect<boolean>(Cli.parse(['-v']).version).toBe(true)
 })

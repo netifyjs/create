@@ -21,6 +21,26 @@ export class ChatServer {
   public static readonly maxLineLength: number = 1024
 
   /**
+   * Open connections allowed at once
+   */
+  public static readonly maxConnections: number = 10_000
+
+  /**
+   * Open connections allowed from one IP
+   */
+  public static readonly maxConnectionsPerAddress: number = 16
+
+  /**
+   * Milliseconds of silence before closing a connection
+   */
+  public static readonly idleTimeout: number = 60_000
+
+  /**
+   * Milliseconds given to open connections on shutdown
+   */
+  public static readonly drainTimeout: number = 5000
+
+  /**
    * The listening socket
    */
   private readonly server: ServerChannel
@@ -47,6 +67,22 @@ export class ChatServer {
     const room = new ChannelGroup()
 
     const server = await new ServerBootstrap()
+      .options({
+        /**
+         * Cap on open connections
+         */
+        maxConnections: ChatServer.maxConnections,
+        /**
+         * Cap on connections from one IP
+         */
+        maxConnectionsPerAddress: ChatServer.maxConnectionsPerAddress,
+      })
+      .childOptions({
+        /**
+         * Silence before closing a connection
+         */
+        idleTimeout: ChatServer.idleTimeout,
+      })
       .childHandler((channel: Channel): void => {
         channel.pipeline
           .addLast<LineBasedFrameDecoder>(
@@ -77,9 +113,15 @@ export class ChatServer {
   }
 
   /**
-   * Lets clients finish, then closes everything
+   * Stops accepting and lets open connections finish
+   * @param timeout milliseconds before remaining connections close
    */
-  public async stop(): Promise<void> {
-    await this.server.shutdownGracefully(5000)
+  public async drain(timeout: number = ChatServer.drainTimeout): Promise<void> {
+    await this.server.drain({
+      /**
+       * Milliseconds before remaining connections close
+       */
+      timeout,
+    })
   }
 }

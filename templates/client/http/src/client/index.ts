@@ -20,6 +20,11 @@ export class ApiClient {
   public static readonly maxBodyLength: number = 1024 * 1024
 
   /**
+   * Milliseconds to wait for the connection
+   */
+  public static readonly connectTimeout: number = 10_000
+
+  /**
    * The connection
    */
   private readonly channel: Channel
@@ -61,6 +66,12 @@ export class ApiClient {
     const responses = new ResponseHandler()
 
     const channel = await new Bootstrap()
+      .options({
+        /**
+         * Deadline to establish the socket
+         */
+        connectTimeout: ApiClient.connectTimeout,
+      })
       .handler((child: Channel): void => {
         child.pipeline
           .addLast<HttpClientCodec>('codec', new HttpClientCodec())

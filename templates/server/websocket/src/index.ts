@@ -6,6 +6,6 @@ console.log('Connect two browser tabs with new WebSocket(url) and send text')
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, (): void => {
-    void server.stop()
+    void server.drain()
   })
 }

@@ -20,6 +20,11 @@ export class ChatClient {
   public static readonly maxResponseLength: number = 64 * 1024
 
   /**
+   * Milliseconds to wait for the connection
+   */
+  public static readonly connectTimeout: number = 10_000
+
+  /**
    * The connection
    */
   private readonly channel: Channel
@@ -44,7 +49,16 @@ export class ChatClient {
     const chat = new ChatHandler(listener)
 
     const channel = await new Bootstrap()
-      .options({ tls: address.protocol === 'wss:' })
+      .options({
+        /**
+         * Turns on TLS for wss addresses
+         */
+        tls: address.protocol === 'wss:',
+        /**
+         * Deadline to establish the socket
+         */
+        connectTimeout: ChatClient.connectTimeout,
+      })
       .handler((child: Channel): void => {
         child.pipeline
           .addLast<HttpClientCodec>('codec', new HttpClientCodec())
