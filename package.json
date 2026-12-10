@@ -1,7 +1,7 @@
 {
   "name": "@netifyjs/create",
   "description": "Starts a new Netify server or client with bun create @netifyjs",
-  "version": "1.0.0-beta.3",
+  "version": "1.0.0",
   "type": "module",
   "bin": {
     "netify-create": "src/index.ts"
@@ -18,7 +18,7 @@
     "check": "bun run typecheck && bun run lint && bun --bun prettier --check . && bun test"
   },
   "engines": {
-    "bun": ">=1.2.0"
+    "bun": ">=1.4.0"
   },
   "author": "Sxip",
   "license": "MIT",
