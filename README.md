@@ -1,4 +1,4 @@
-<img alt="Netify. Netty's design at Bun's speed." src="https://raw.githubusercontent.com/netifyjs/netify/main/.github/assets/banner.png" />
+<img alt="Netify. Raw sockets, zero boilerplate." src="https://raw.githubusercontent.com/netifyjs/netify/main/.github/assets/banner.png" />
 
 <p align="center">
   <a href="https://netifyjs.dev">Website</a> ·
