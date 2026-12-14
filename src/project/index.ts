@@ -1,9 +1,9 @@
-import { cp, readdir, rename } from 'node:fs/promises'
+import { cp, lstat, readdir, rename } from 'node:fs/promises'
 import { basename, join, relative, resolve } from 'node:path'
 import validate from 'validate-npm-package-name'
 
-import { Feature } from '../feature/index.ts'
-import { type Template } from '../template/index.ts'
+import { Feature } from '../feature/extra/index.ts'
+import { type Template } from '../template/starter/index.ts'
 
 /**
  * The parts of package.json a project fills in
@@ -83,13 +83,18 @@ export class Project {
    * @param directory folder it would go in
    */
   public static async refusal(directory: string): Promise<string | null> {
-    const name = basename(resolve(directory))
+    const target = resolve(directory)
+    const name = basename(target)
     if (!validate(name).validForNewPackages) {
       return 'Folder name is not a valid package name'
     }
 
     try {
-      const entries = await readdir(directory)
+      const stats = await lstat(target)
+      if (stats.isSymbolicLink()) return 'Folder cannot be a symlink'
+      if (!stats.isDirectory()) return 'Path is not a folder'
+
+      const entries = await readdir(target)
       return entries.length > 0 ? 'Folder is not empty' : null
     } catch (error) {
       if (
@@ -109,6 +114,9 @@ export class Project {
    * @param versions latest version of each Netify package
    */
   public async write(versions: ReadonlyMap<string, string>): Promise<void> {
+    const reason = await Project.refusal(this.directory)
+    if (reason !== null) throw new Error(reason)
+
     const base = join(Project.templates, 'base')
     const starter = join(Project.templates, this.template.path)
 
@@ -135,7 +143,9 @@ export class Project {
     manifest.name = this.name
     for (const dependency of this.template.dependencies) {
       const version = versions.get(dependency)
-      if (version === undefined) throw new Error('Version is missing')
+      if (version === undefined || version.length === 0) {
+        throw new Error('Version is missing')
+      }
 
       manifest.dependencies[dependency] = `^${version}`
     }

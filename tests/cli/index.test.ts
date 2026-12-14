@@ -1,7 +1,9 @@
 import { expect, test } from 'bun:test'
 
 import { Cli, type CliOptions } from '../../src/cli/index.ts'
+import { Project } from '../../src/project/index.ts'
 import { Registry } from '../../src/registry/index.ts'
+import { Template } from '../../src/template/index.ts'
 import { caught } from '../fixtures/rejection/index.ts'
 
 /**
@@ -47,6 +49,9 @@ test('reads the folder, side, starter and switches', (): void => {
     help: false,
     version: false,
   })
+  expect<() => CliOptions>((): CliOptions => Cli.parse(['one', 'two'])).toThrow(
+    'Too many arguments',
+  )
 })
 
 test('stops with a reason when it cannot ask what is missing', async (): Promise<void> => {
@@ -71,4 +76,24 @@ test('lists both sides and their starters in the help', (): void => {
   expect<string>(Cli.usage).toContain('Reliable UDP client')
   expect<string>(Cli.usage).toContain('--no-install')
   expect<boolean>(Cli.parse(['-v']).version).toBe(true)
+})
+
+test('formats next steps for current, plain and spaced folders', (): void => {
+  const template = Template.named('server', 'tcp')
+  if (template === null) throw new Error('Template is unknown')
+
+  const root = '/tmp/workspace'
+  expect<string>(Cli.nextSteps(new Project('.', template, []), false)).toBe(
+    'Next:\n  bun install\n  bun run dev',
+  )
+  expect<string>(
+    Cli.nextSteps(new Project(`${root}/my-game`, template, []), true, root),
+  ).toBe('Next:\n  cd my-game\n  bun run dev')
+  expect<string>(
+    Cli.nextSteps(
+      new Project(`${root}/my games/my-game`, template, []),
+      false,
+      root,
+    ),
+  ).toBe('Next:\n  cd "my games/my-game"\n  bun install\n  bun run dev')
 })

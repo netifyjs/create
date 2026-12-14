@@ -1,11 +1,18 @@
 import { afterEach, expect, test } from 'bun:test'
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { Feature } from '../../src/feature/index.ts'
 import { Project } from '../../src/project/index.ts'
 import { type Kind, Template } from '../../src/template/index.ts'
+import { caught } from '../fixtures/rejection/index.ts'
 
 const folders: string[] = []
 
@@ -96,18 +103,47 @@ test('leaves out the extras nobody picked', async (): Promise<void> => {
   ])
 })
 
-test('turns down a bad name or a folder with files in it', async (): Promise<void> => {
-  const busy = join(folder(), 'busy')
+test('turns down a bad name, symlink, file or busy folder', async (): Promise<void> => {
+  const root = folder()
+  const busy = join(root, 'busy')
   await new Project(busy, starter('tcp'), Feature.all).write(versions)
   writeFileSync(join(busy, 'notes.txt'), 'hello')
 
-  expect<string | null>(await Project.refusal(join(folder(), 'Bad Name'))).toBe(
+  const plain = join(root, 'plain')
+  writeFileSync(plain, 'file')
+
+  const link = join(root, 'link')
+  symlinkSync(folder(), link)
+
+  expect<string | null>(await Project.refusal(join(root, 'Bad Name'))).toBe(
     'Folder name is not a valid package name',
   )
   expect<string | null>(await Project.refusal(busy)).toBe('Folder is not empty')
-  expect<string | null>(await Project.refusal(join(folder(), 'fresh'))).toBe(
-    null,
+  expect<string | null>(await Project.refusal(plain)).toBe(
+    'Path is not a folder',
   )
+  expect<string | null>(await Project.refusal(link)).toBe(
+    'Folder cannot be a symlink',
+  )
+  expect<string | null>(await Project.refusal(join(root, 'fresh'))).toBe(null)
+  expect<string>(
+    (
+      await caught(
+        new Project(link, starter('tcp'), Feature.all).write(versions),
+      )
+    ).message,
+  ).toBe('Folder cannot be a symlink')
+  expect<string>(
+    (
+      await caught(
+        new Project(
+          join(root, 'empty-version'),
+          starter('tcp'),
+          Feature.all,
+        ).write(new Map<string, string>([['@netifyjs/netify', '']])),
+      )
+    ).message,
+  ).toBe('Version is missing')
 })
 
 test('gives every starter an entry and a test', (): void => {
