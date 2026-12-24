@@ -54,6 +54,9 @@ test('reads the folder, side, starter and switches', (): void => {
     help: false,
     version: false,
   })
+  expect<string | null>(Cli.parse(['my-game', '--', '-k', 'client']).kind).toBe(
+    'client',
+  )
   expect<() => CliOptions>((): CliOptions => Cli.parse(['one', 'two'])).toThrow(
     'Too many arguments',
   )

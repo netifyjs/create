@@ -1,7 +1,7 @@
 {
   "name": "@netifyjs/create",
   "description": "Starts a new Netify server or client on Bun or Node.js",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "type": "module",
   "bin": {
     "netify-create": "dist/start/index.js"

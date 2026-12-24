@@ -48,10 +48,10 @@ Strict TypeScript, ESLint, Prettier and tests. They're all on unless you untick 
 Flags skip the questions, which helps in CI:
 
 ```sh
-bun create @netifyjs my-bot -k client -t tcp -r node --no-prettier --no-git
+bun create @netifyjs my-bot --kind client --template tcp --runtime node --no-prettier --no-git
 ```
 
-npm needs `--` before them.
+npm needs `--` before them, and so do short ones like `-k` with Bun.
 
 `bun create @netifyjs --help` lists them all.
 

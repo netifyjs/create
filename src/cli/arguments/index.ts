@@ -60,9 +60,9 @@ export class CliArguments {
   public parse(): CliOptions {
     const { values, positionals } = parseArgs({
       /**
-       * What was typed
+       * What was typed, minus the separator Bun passes on
        */
-      args: [...this.args],
+      args: this.args.filter((arg: string): boolean => arg !== '--'),
       /**
        * The folder comes without a flag
        */
