@@ -29,23 +29,15 @@ jobs:
       - run: bun run check
 
   starter:
-    name: ${{ matrix.kind }} ${{ matrix.template }}
+    name: ${{ matrix.runtime }} ${{ matrix.kind }} ${{ matrix.template }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { kind: server, template: tcp }
-          - { kind: server, template: websocket }
-          - { kind: server, template: udp }
-          - { kind: server, template: reliable }
-          - { kind: server, template: http }
-          - { kind: client, template: tcp }
-          - { kind: client, template: websocket }
-          - { kind: client, template: udp }
-          - { kind: client, template: reliable }
-          - { kind: client, template: http }
+        runtime: [bun, node]
+        kind: [server, client]
+        template: [tcp, websocket, udp, reliable, http]
     steps:
       - uses: actions/checkout@v4
 
@@ -53,11 +45,17 @@ jobs:
         with:
           bun-version-file: .tool-versions
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - run: bun install --frozen-lockfile
 
+      - run: bun run build
+
       - name: Create a project
-        run: bun src/index.ts "${RUNNER_TEMP}/app" --kind "${{ matrix.kind }}" --template "${{ matrix.template }}" --no-git
+        run: node dist/start/index.js "${RUNNER_TEMP}/app" --runtime "${{ matrix.runtime }}" --kind "${{ matrix.kind }}" --template "${{ matrix.template }}" --no-git
 
       - name: Check the project
         working-directory: ${{ runner.temp }}/app
-        run: bun run check
+        run: ${{ matrix.runtime == 'node' && 'npm' || 'bun' }} run check

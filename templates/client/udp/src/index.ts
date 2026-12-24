@@ -1,7 +1,9 @@
+import { createInterface } from 'node:readline'
+
 import { EchoClient } from './client/index.ts'
 
-const hostname = Bun.env['HOST'] ?? '127.0.0.1'
-const port = Number(Bun.env['PORT'] ?? 9000)
+const hostname = process.env['HOST'] ?? '127.0.0.1'
+const port = Number(process.env['PORT'] ?? 9000)
 const client = await EchoClient.connect(
   hostname,
   port,
@@ -17,5 +19,8 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   })
 }
 
-for await (const line of console) client.send(line)
+for await (const line of createInterface({ input: process.stdin })) {
+  client.send(line)
+}
+
 await client.close()

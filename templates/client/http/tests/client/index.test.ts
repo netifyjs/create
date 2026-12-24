@@ -1,34 +1,40 @@
 import { afterEach, expect, test } from 'bun:test'
+import { once } from 'node:events'
+import {
+  createServer,
+  type IncomingMessage,
+  type Server,
+  type ServerResponse,
+} from 'node:http'
+import { type AddressInfo } from 'node:net'
 
 import { ApiClient } from '../../src/client/index.ts'
 import { type ApiReply } from '../../src/response/index.ts'
 
-const servers: Bun.Server<undefined>[] = []
+const servers: Server[] = []
 
-afterEach(async (): Promise<void> => {
-  await Promise.all(
-    servers
-      .splice(0)
-      .map((server: Bun.Server<undefined>): Promise<void> => server.stop(true)),
-  )
+afterEach((): void => {
+  for (const server of servers.splice(0)) server.close()
 })
 
 test('gets several paths over one connection in order', async (): Promise<void> => {
-  const server = Bun.serve({
-    hostname: '127.0.0.1',
-    port: 0,
-    routes: {
-      '/health': Response.json({ status: 'ok' }),
+  const server = createServer(
+    (request: IncomingMessage, response: ServerResponse): void => {
+      if (request.url === '/health') {
+        response.end('{"status":"ok"}')
+        return
+      }
+
+      response.statusCode = 404
+      response.end('Not found')
     },
-    /**
-     * Turns down every other path
-     */
-    fetch(): Response {
-      return new Response('Not found', { status: 404 })
-    },
-  })
+  )
   servers.push(server)
-  const client = await ApiClient.connect('127.0.0.1', Number(server.url.port))
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+
+  const { port } = server.address() as AddressInfo
+  const client = await ApiClient.connect('127.0.0.1', port)
 
   const replies = await Promise.all([
     client.get('/health'),

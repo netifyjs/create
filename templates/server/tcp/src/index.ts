@@ -1,6 +1,6 @@
 import { ChatServer } from './server/index.ts'
 
-const server = await ChatServer.start(Number(Bun.env['PORT'] ?? 9000))
+const server = await ChatServer.start(Number(process.env['PORT'] ?? 9000))
 console.log(`Chat room on port ${String(server.port)}`)
 console.log(`Try it in two terminals with nc localhost ${String(server.port)}`)
 

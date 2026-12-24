@@ -15,14 +15,17 @@ Sets up a new [Netify](https://github.com/netifyjs/netify) project.
 
 ```sh
 bun create @netifyjs
+npm create @netifyjs
 ```
 
-Pick a server or a client, pick a starter, untick any extras you don't want. You end up with a project that's installed and has its first commit.
+Pick a server or a client, pick a starter, pick Bun or Node.js, untick any extras you don't want. You end up with a project that's installed and has its first commit.
 
 ```sh
 cd netify-app
 bun run dev
 ```
+
+Node.js projects use `npm run dev` and need Node.js 22.18 or newer.
 
 ## Starters
 
@@ -38,15 +41,17 @@ A client talks to the server with the same name. Start the server in one termina
 
 ## Extras
 
-Strict TypeScript, ESLint, Prettier and tests. They're all on unless you untick them, and `bun run check` runs whichever you kept.
+Strict TypeScript, ESLint, Prettier and tests. They're all on unless you untick them, and the `check` script runs whichever you kept.
 
 ## Flags
 
 Flags skip the questions, which helps in CI:
 
 ```sh
-bun create @netifyjs my-bot -k client -t tcp --no-prettier --no-git
+bun create @netifyjs my-bot -k client -t tcp -r node --no-prettier --no-git
 ```
+
+npm needs `--` before them.
 
 `bun create @netifyjs --help` lists them all.
 

@@ -1,6 +1,17 @@
 {
-  "scripts": {
-    "test": "bun test"
+  "bun": {
+    "scripts": {
+      "test": "bun test"
+    },
+    "check": "bun test"
   },
-  "check": "bun test"
+  "node": {
+    "scripts": {
+      "test": "vitest run"
+    },
+    "devDependencies": {
+      "vitest": "^5.1.2"
+    },
+    "check": "npm test"
+  }
 }

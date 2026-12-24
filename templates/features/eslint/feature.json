@@ -1,7 +1,4 @@
 {
-  "scripts": {
-    "lint": "bun --bun eslint ."
-  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.15.0",
@@ -10,5 +7,16 @@
     "jiti": "^2.7.0",
     "typescript-eslint": "^8.74.0"
   },
-  "check": "bun run lint"
+  "bun": {
+    "scripts": {
+      "lint": "bun --bun eslint ."
+    },
+    "check": "bun run lint"
+  },
+  "node": {
+    "scripts": {
+      "lint": "eslint ."
+    },
+    "check": "npm run lint"
+  }
 }

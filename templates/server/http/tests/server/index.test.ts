@@ -20,8 +20,8 @@ test('answers its routes with JSON and anything else with a 404', async (): Prom
   const missing = await fetch(`${base}/nowhere`)
 
   expect<number>(root.status).toBe(200)
-  expect<string | null>(root.headers.get('content-type')).toStartWith(
-    'application/json',
+  expect<string | null>(root.headers.get('content-type')).toMatch(
+    /^application\/json/,
   )
   expect<unknown>(await root.json()).toEqual({ hello: 'netify' })
   expect<unknown>(await health.json()).toMatchObject({ status: 'ok' })

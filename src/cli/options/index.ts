@@ -11,6 +11,10 @@ export type CliOptions = {
    */
   readonly kind: string | null
   /**
+   * Bun or Node.js, or null
+   */
+  readonly runtime: string | null
+  /**
    * Starter name, or null
    */
   readonly template: string | null
@@ -19,7 +23,7 @@ export type CliOptions = {
    */
   readonly features: ReadonlyMap<string, boolean>
   /**
-   * Whether to run bun install, or null
+   * Whether to install packages, or null
    */
   readonly install: boolean | null
   /**

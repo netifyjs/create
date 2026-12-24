@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from 'bun:test'
+import { setTimeout } from 'node:timers/promises'
 
 import {
   InboundHandlerAdapter,
@@ -109,7 +110,7 @@ class Player {
    * @param line what to wait for
    */
   public async hears(lane: number, line: string): Promise<void> {
-    while (!this.heard(lane).includes(line)) await Bun.sleep(5)
+    while (!this.heard(lane).includes(line)) await setTimeout(5)
   }
 
   /**

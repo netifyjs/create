@@ -1,17 +1,19 @@
+import { type FeatureTooling } from '../tooling/index.ts'
+
 /**
- * What a feature adds to package.json
+ * What a feature adds on each runtime
  */
 export type FeatureManifest = {
   /**
-   * Scripts it brings
-   */
-  readonly scripts?: Readonly<Record<string, string>>
-  /**
-   * Tools it needs
+   * Tools it needs on both
    */
   readonly devDependencies?: Readonly<Record<string, string>>
   /**
-   * Step it adds to bun run check
+   * Extra pieces for Bun
    */
-  readonly check?: string
+  readonly bun?: FeatureTooling
+  /**
+   * Extra pieces for Node.js
+   */
+  readonly node?: FeatureTooling
 }

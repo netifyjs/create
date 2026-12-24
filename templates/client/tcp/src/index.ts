@@ -1,7 +1,9 @@
+import { createInterface } from 'node:readline'
+
 import { ChatClient } from './client/index.ts'
 
-const hostname = Bun.env['HOST'] ?? '127.0.0.1'
-const port = Number(Bun.env['PORT'] ?? 9000)
+const hostname = process.env['HOST'] ?? '127.0.0.1'
+const port = Number(process.env['PORT'] ?? 9000)
 const client = await ChatClient.connect(
   hostname,
   port,
@@ -22,5 +24,8 @@ void client.closed.then((): void => {
   process.exit(0)
 })
 
-for await (const line of console) client.say(line)
+for await (const line of createInterface({ input: process.stdin })) {
+  client.say(line)
+}
+
 await client.close()

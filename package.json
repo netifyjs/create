@@ -1,16 +1,18 @@
 {
   "name": "@netifyjs/create",
-  "description": "Starts a new Netify server or client with bun create @netifyjs",
-  "version": "1.1.0",
+  "description": "Starts a new Netify server or client on Bun or Node.js",
+  "version": "1.2.0",
   "type": "module",
   "bin": {
-    "netify-create": "src/index.ts"
+    "netify-create": "dist/start/index.js"
   },
   "files": [
-    "src",
+    "dist",
     "templates"
   ],
   "scripts": {
+    "build": "rm -rf dist && bun --bun tsc -p tsconfig.build.json",
+    "prepublishOnly": "bun run build",
     "test": "bun test",
     "typecheck": "bun --bun tsc --noEmit",
     "lint": "bun --bun eslint .",
@@ -18,7 +20,8 @@
     "check": "bun run typecheck && bun run lint && bun --bun prettier --check . && bun test"
   },
   "engines": {
-    "bun": ">=1.4.4"
+    "bun": ">=1.4.4",
+    "node": ">=22.18.0"
   },
   "author": "Sxip",
   "license": "MIT",
@@ -35,6 +38,7 @@
   },
   "keywords": [
     "bun",
+    "node",
     "netify",
     "create",
     "scaffold",
@@ -49,6 +53,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/bun": "^1.5.0",
+    "@types/node": "^22.18.0",
     "@types/validate-npm-package-name": "^4.0.2",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",

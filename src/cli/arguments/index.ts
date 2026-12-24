@@ -36,15 +36,17 @@ export class CliArguments {
 
     return [
       'Usage: bun create @netifyjs [folder] [options]',
+      '       npm create @netifyjs [folder] -- [options]',
       '',
       'Options:',
       '  -k, --kind <kind>      server or client, server by default',
       '  -t, --template <name>  starter to use',
+      '  -r, --runtime <name>   bun or node, the one you ran this with by default',
       '  --no-strict            plain tsconfig',
       '  --no-eslint            leave out ESLint',
       '  --no-prettier          leave out Prettier',
       '  --no-tests             leave out the tests',
-      '  --no-install           skip bun install',
+      '  --no-install           skip installing packages',
       '  --no-git               skip git init',
       '  -h, --help             show this help',
       '  -v, --version          show the version',
@@ -82,6 +84,10 @@ export class CliArguments {
          */
         template: { type: 'string', short: 't' },
         /**
+         * Bun or Node.js
+         */
+        runtime: { type: 'string', short: 'r' },
+        /**
          * Strict tsconfig
          */
         strict: { type: 'boolean' },
@@ -98,7 +104,7 @@ export class CliArguments {
          */
         tests: { type: 'boolean' },
         /**
-         * Runs bun install
+         * Installs packages
          */
         install: { type: 'boolean' },
         /**
@@ -121,6 +127,7 @@ export class CliArguments {
     return {
       directory: positionals[0] ?? null,
       kind: values.kind ?? null,
+      runtime: values.runtime ?? null,
       template: values.template ?? null,
       features: new Map<string, boolean>(
         Object.entries({

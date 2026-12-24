@@ -1,6 +1,9 @@
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
+import { type Runtime } from '../../runtime/index.ts'
 import { type FeatureManifest } from '../manifest/index.ts'
+import { type FeatureTooling } from '../tooling/index.ts'
 
 /**
  * Tooling a project can start with or leave out
@@ -19,7 +22,7 @@ export class Feature {
     Feature.of('strict', 'Strict TypeScript', 'extra checks in tsconfig'),
     Feature.of('eslint', 'ESLint', 'strict type-checked rules'),
     Feature.of('prettier', 'Prettier', 'no semicolons, single quotes'),
-    Feature.of('tests', 'Tests', 'bun test with a first test'),
+    Feature.of('tests', 'Tests', 'a first test to build on'),
   ]
 
   /**
@@ -80,9 +83,22 @@ export class Feature {
   /**
    * What it adds to package.json
    * @param templates where the templates live
+   * @param runtime what the project runs on
    */
-  public async read(templates: string): Promise<FeatureManifest> {
+  public async read(
+    templates: string,
+    runtime: Runtime,
+  ): Promise<FeatureTooling> {
     const path = join(this.directory(templates), Feature.manifest)
-    return (await Bun.file(path).json()) as FeatureManifest
+    const manifest = JSON.parse(await readFile(path, 'utf8')) as FeatureManifest
+    const tooling = manifest[runtime.name]
+
+    return {
+      ...tooling,
+      devDependencies: {
+        ...manifest.devDependencies,
+        ...tooling?.devDependencies,
+      },
+    }
   }
 }

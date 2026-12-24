@@ -1,8 +1,11 @@
 import { afterEach, expect, test } from 'bun:test'
+import { createSocket, type RemoteInfo, type Socket } from 'node:dgram'
+import { once } from 'node:events'
+import { setTimeout } from 'node:timers/promises'
 
 import { EchoClient } from '../../src/client/index.ts'
 
-const servers: Bun.udp.Socket<'buffer'>[] = []
+const servers: Socket[] = []
 const clients: EchoClient[] = []
 
 afterEach(async (): Promise<void> => {
@@ -15,27 +18,18 @@ afterEach(async (): Promise<void> => {
 })
 
 test('sends datagrams and hears each one answered', async (): Promise<void> => {
-  const server = await Bun.udpSocket({
-    hostname: '127.0.0.1',
-    socket: {
-      /**
-       * Sends each datagram back in capitals
-       * @param socket the server
-       * @param data what arrived
-       * @param port where it came from
-       * @param address its host
-       */
-      data(socket, data: Buffer, port: number, address: string): void {
-        socket.send(data.toString().toUpperCase(), port, address)
-      },
-    },
+  const server = createSocket('udp4')
+  server.on('message', (data: Buffer, from: RemoteInfo): void => {
+    server.send(data.toString().toUpperCase(), from.port, from.address)
   })
   servers.push(server)
+  server.bind(0, '127.0.0.1')
+  await once(server, 'listening')
   const heard: string[] = []
 
   const client = await EchoClient.connect(
     '127.0.0.1',
-    server.port,
+    server.address().port,
     (text: string): void => {
       heard.push(text)
     },
@@ -43,7 +37,7 @@ test('sends datagrams and hears each one answered', async (): Promise<void> => {
   clients.push(client)
   client.send('ping')
   client.send('pong')
-  while (heard.length < 2) await Bun.sleep(5)
+  while (heard.length < 2) await setTimeout(5)
 
   expect<string[]>(heard.toSorted()).toEqual(['PING', 'PONG'])
 })

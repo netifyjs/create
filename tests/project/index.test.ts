@@ -11,6 +11,7 @@ import { join } from 'node:path'
 
 import { Feature } from '../../src/feature/index.ts'
 import { Project } from '../../src/project/index.ts'
+import { Runtime } from '../../src/runtime/index.ts'
 import { type Kind, Template } from '../../src/template/index.ts'
 import { caught } from '../fixtures/rejection/index.ts'
 
@@ -47,7 +48,12 @@ afterEach((): void => {
 
 test('writes a starter with its name, packages and gitignore', async (): Promise<void> => {
   const directory = join(folder(), 'my-game')
-  const project = new Project(directory, starter('websocket'), Feature.all)
+  const project = new Project(
+    directory,
+    starter('websocket'),
+    Feature.all,
+    Runtime.bun,
+  )
 
   await project.write(versions)
   const manifest = (await Bun.file(join(directory, 'package.json')).json()) as {
@@ -71,7 +77,12 @@ test('writes a starter with its name, packages and gitignore', async (): Promise
   )
 
   const bot = join(folder(), 'my-bot')
-  await new Project(bot, starter('tcp', 'client'), Feature.all).write(versions)
+  await new Project(
+    bot,
+    starter('tcp', 'client'),
+    Feature.all,
+    Runtime.bun,
+  ).write(versions)
   expect<string>(
     await Bun.file(join(bot, 'package.json')).text(),
   ).not.toContain('inspect')
@@ -85,7 +96,9 @@ test('leaves out the extras nobody picked', async (): Promise<void> => {
   const strict = Feature.named('strict')
   if (strict === null) throw new Error('Feature is unknown')
 
-  await new Project(directory, starter('tcp'), [strict]).write(versions)
+  await new Project(directory, starter('tcp'), [strict], Runtime.bun).write(
+    versions,
+  )
   const manifest = (await Bun.file(join(directory, 'package.json')).json()) as {
     scripts: Record<string, string>
     devDependencies: Record<string, string>
@@ -111,10 +124,47 @@ test('leaves out the extras nobody picked', async (): Promise<void> => {
   ])
 })
 
+test('fits a starter to Node.js', async (): Promise<void> => {
+  const directory = join(folder(), 'my-node-game')
+  await new Project(directory, starter('tcp'), Feature.all, Runtime.node).write(
+    versions,
+  )
+  const manifest = (await Bun.file(join(directory, 'package.json')).json()) as {
+    scripts: Record<string, string>
+    devDependencies: Record<string, string>
+  }
+
+  expect<Record<string, string>>(manifest.scripts).toEqual({
+    dev: 'node --watch src/index.ts',
+    start: 'node src/index.ts',
+    typecheck: 'tsc --noEmit',
+    lint: 'eslint .',
+    format: 'prettier --write .',
+    test: 'vitest run',
+    inspect: 'npx @netifyjs/inspector src/index.ts',
+    check:
+      'npm run typecheck && npm run lint && prettier --check . && npm test',
+  })
+  expect<string[]>(Object.keys(manifest.devDependencies)).toContain(
+    '@types/node',
+  )
+  expect<string[]>(Object.keys(manifest.devDependencies)).not.toContain(
+    '@types/bun',
+  )
+  expect<string>(
+    await Bun.file(join(directory, 'tsconfig.json')).text(),
+  ).toContain('"types": ["node"]')
+  expect<string>(
+    await Bun.file(join(directory, 'tests', 'server', 'index.test.ts')).text(),
+  ).toContain("from 'vitest'")
+})
+
 test('turns down a bad name, symlink, file or busy folder', async (): Promise<void> => {
   const root = folder()
   const busy = join(root, 'busy')
-  await new Project(busy, starter('tcp'), Feature.all).write(versions)
+  await new Project(busy, starter('tcp'), Feature.all, Runtime.bun).write(
+    versions,
+  )
   writeFileSync(join(busy, 'notes.txt'), 'hello')
 
   const plain = join(root, 'plain')
@@ -137,7 +187,9 @@ test('turns down a bad name, symlink, file or busy folder', async (): Promise<vo
   expect<string>(
     (
       await caught(
-        new Project(link, starter('tcp'), Feature.all).write(versions),
+        new Project(link, starter('tcp'), Feature.all, Runtime.bun).write(
+          versions,
+        ),
       )
     ).message,
   ).toBe('Folder cannot be a symlink')
@@ -148,17 +200,23 @@ test('turns down a bad name, symlink, file or busy folder', async (): Promise<vo
           join(root, 'empty-version'),
           starter('tcp'),
           Feature.all,
+          Runtime.bun,
         ).write(new Map<string, string>([['@netifyjs/netify', '']])),
       )
     ).message,
   ).toBe('Version is missing')
 })
 
-test('gives every starter an entry and a test', (): void => {
+test('gives every starter an entry and a test with no Bun calls', async (): Promise<void> => {
   for (const template of Template.all) {
     const root = join(Project.templates, template.path)
 
     expect<boolean>(existsSync(join(root, 'src', 'index.ts'))).toBe(true)
     expect<boolean>(existsSync(join(root, 'tests'))).toBe(true)
+    for await (const file of new Bun.Glob('**/*.ts').scan(root)) {
+      expect<string>(await Bun.file(join(root, file)).text()).not.toContain(
+        'Bun.',
+      )
+    }
   }
 })

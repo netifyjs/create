@@ -1,51 +1,57 @@
 import { afterEach, expect, test } from 'bun:test'
 
+import {
+  InboundHandlerAdapter,
+  TextWebSocketFrame,
+  WebSocketBootstrap,
+  type HandlerContext,
+  type WebSocketChannel,
+  type WebSocketServer,
+} from '@netifyjs/netify'
+
 import { ChatClient } from '../../src/client/index.ts'
 
-const servers: Bun.Server<undefined>[] = []
+/**
+ * Answers each message, and hangs up on bye
+ * @class
+ */
+class EchoHandler extends InboundHandlerAdapter<unknown> {
+  /**
+   * Echoes the message back
+   * @param context the connection
+   * @param message a frame from the client
+   */
+  public override channelRead(context: HandlerContext, message: unknown): void {
+    if (!(message instanceof TextWebSocketFrame)) return
+
+    const text = message.text()
+    context.writeAndFlush(`you said ${text}`)
+    if (text === 'bye') void context.close()
+  }
+}
+
+const servers: WebSocketServer[] = []
 
 afterEach(async (): Promise<void> => {
   await Promise.all(
     servers
       .splice(0)
-      .map((server: Bun.Server<undefined>): Promise<void> => server.stop(true)),
+      .map((server: WebSocketServer): Promise<void> => server.close()),
   )
 })
 
 test('upgrades, sends messages, hears the answers and notices the close', async (): Promise<void> => {
-  const server = Bun.serve({
-    hostname: '127.0.0.1',
-    port: 0,
-    /**
-     * Upgrades every request
-     * @param request the upgrade
-     * @param bun the server
-     */
-    fetch(request: Request, bun: Bun.Server<undefined>): Response | undefined {
-      return bun.upgrade(request)
-        ? undefined
-        : new Response(null, { status: 400 })
-    },
-    websocket: {
-      /**
-       * Echoes a message, and hangs up on bye
-       * @param socket the client
-       * @param message what it sent
-       */
-      message(
-        socket: Bun.ServerWebSocket<undefined>,
-        message: string | Buffer,
-      ): void {
-        socket.send(`you said ${message.toString()}`)
-        if (message.toString() === 'bye') socket.close()
-      },
-    },
-  })
+  const server = await new WebSocketBootstrap()
+    .options({ path: '/chat' })
+    .childHandler((channel: WebSocketChannel): void => {
+      channel.pipeline.addLast<EchoHandler>('echo', new EchoHandler())
+    })
+    .bind({ hostname: '127.0.0.1', port: 0 })
   servers.push(server)
   const heard: string[] = []
 
   const client = await ChatClient.connect(
-    `ws://${server.url.host}/chat`,
+    `ws://127.0.0.1:${String(server.port)}/chat`,
     (text: string): void => {
       heard.push(text)
     },

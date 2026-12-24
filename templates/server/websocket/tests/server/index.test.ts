@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from 'bun:test'
+import { setTimeout } from 'node:timers/promises'
 
 import { ChatServer } from '../../src/server/index.ts'
 
@@ -59,7 +60,7 @@ class Client {
    * @param count how many messages to wait for
    */
   public async hears(count: number): Promise<void> {
-    while (this.heard.length < count) await Bun.sleep(5)
+    while (this.heard.length < count) await setTimeout(5)
   }
 
   /**
@@ -85,7 +86,7 @@ test('passes a message on to everyone but the sender', async (): Promise<void> =
   running.push(server)
   const ada = await Client.connect(server.url)
   const bob = await Client.connect(server.url)
-  while (server.people < 2) await Bun.sleep(5)
+  while (server.people < 2) await setTimeout(5)
 
   ada.say('hello')
   await bob.hears(1)

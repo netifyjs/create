@@ -1,7 +1,6 @@
 import { intro, log, outro, spinner, type SpinnerResult } from '@clack/prompts'
-import { relative } from 'node:path'
-
-import manifest from '../../../package.json' with { type: 'json' }
+import { readFile } from 'node:fs/promises'
+import { join, relative } from 'node:path'
 
 import { Project } from '../../project/index.ts'
 import { Palette } from '../../prompt/palette/index.ts'
@@ -78,6 +77,18 @@ export class Cli {
   }
 
   /**
+   * Version of this package
+   */
+  public static async version(): Promise<string> {
+    const path = join(import.meta.dirname, '..', '..', '..', 'package.json')
+    const manifest = JSON.parse(await readFile(path, 'utf8')) as {
+      readonly version: string
+    }
+
+    return manifest.version
+  }
+
+  /**
    * Runs the CLI and reports failures
    * @param args command line after the script
    */
@@ -120,7 +131,7 @@ export class Cli {
     }
 
     if (this.options.version) {
-      console.log(manifest.version)
+      console.log(await Cli.version())
       return
     }
 
@@ -131,6 +142,7 @@ export class Cli {
 
     const kind = await this.interview.kind()
     const template = await this.interview.template(kind)
+    const runtime = await this.interview.runtime()
     const features = await this.interview.features()
     const install = await this.interview.confirm(
       this.options.install,
@@ -140,7 +152,7 @@ export class Cli {
       this.options.git,
       'Start a git repository?',
     )
-    const project = new Project(directory, template, features)
+    const project = new Project(directory, template, features, runtime)
 
     const progress = spinner({
       /**
@@ -172,7 +184,7 @@ export class Cli {
   /**
    * Writes the files and installs packages
    * @param project what to write
-   * @param install whether to run bun install
+   * @param install whether to install packages
    * @param progress spinner to keep up to date
    */
   private async build(
@@ -195,7 +207,7 @@ export class Cli {
    * @param project what was written
    */
   private async track(project: Project): Promise<void> {
-    if (Bun.which('git') === null) {
+    if (!(await project.trackable())) {
       log.warn('Git is not installed, skipped git init')
       return
     }
@@ -211,7 +223,7 @@ export class Cli {
   /**
    * Commands to get going
    * @param project what was written
-   * @param installed whether bun install ran
+   * @param installed whether packages are installed
    * @param from folder the commands start from
    */
   public static nextSteps(
@@ -226,8 +238,8 @@ export class Cli {
       steps.push(`cd ${target}`)
     }
 
-    if (!installed) steps.push('bun install')
-    steps.push('bun run dev')
+    if (!installed) steps.push(`${project.runtime.manager} install`)
+    steps.push(`${project.runtime.manager} run dev`)
 
     return `Next:\n  ${steps.join('\n  ')}`
   }

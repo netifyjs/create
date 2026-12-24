@@ -1,4 +1,6 @@
 import { afterEach, expect, test } from 'bun:test'
+import { createSocket } from 'node:dgram'
+import { setTimeout } from 'node:timers/promises'
 
 import { EchoServer } from '../../src/server/index.ts'
 
@@ -14,27 +16,17 @@ test('answers each datagram with the same bytes', async (): Promise<void> => {
   const server = await EchoServer.start(0)
   running.push(server)
   const heard: string[] = []
-  const decoder = new TextDecoder()
 
-  const client = await Bun.udpSocket({
-    hostname: '127.0.0.1',
-    socket: {
-      /**
-       * Keeps each reply
-       * @param _ the socket
-       * @param bytes what came back
-       */
-      data: (_: unknown, bytes: Buffer): void => {
-        heard.push(decoder.decode(bytes))
-      },
-    },
+  const client = createSocket('udp4')
+  client.on('message', (bytes: Buffer): void => {
+    heard.push(bytes.toString())
   })
 
   for (const word of ['one', 'two', 'three']) {
     client.send(word, server.port, '127.0.0.1')
   }
 
-  while (heard.length < 3) await Bun.sleep(5)
+  while (heard.length < 3) await setTimeout(5)
   client.close()
 
   expect<string[]>(heard.toSorted()).toEqual(['one', 'three', 'two'])

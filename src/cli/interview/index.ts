@@ -3,6 +3,7 @@ import { cancel, isCancel } from '@clack/prompts'
 import { Feature } from '../../feature/extra/index.ts'
 import { type Choice } from '../../prompt/choice/index.ts'
 import { type Prompts } from '../../prompt/questions/index.ts'
+import { Runtime } from '../../runtime/index.ts'
 import { type Kind } from '../../template/kind/index.ts'
 import { Template } from '../../template/starter/index.ts'
 import { type CliOptions } from '../options/index.ts'
@@ -96,6 +97,44 @@ export class CliInterview {
       })),
     )
     return CliInterview.answered<Kind>(answer)
+  }
+
+  /**
+   * Takes the runtime from the flag, or asks
+   */
+  public async runtime(): Promise<Runtime> {
+    const asked = this.options.runtime
+    if (asked !== null) {
+      const runtime = Runtime.named(asked)
+      if (runtime === null) throw new Error('Runtime is unknown')
+
+      return runtime
+    }
+
+    const current = Runtime.current()
+    if (!this.interactive) return current
+
+    const others = Runtime.all.filter(
+      (runtime: Runtime): boolean => runtime !== current,
+    )
+    const answer = await this.prompts.select<Runtime>(
+      'Bun or Node.js?',
+      [current, ...others].map((runtime: Runtime): Choice<Runtime> => ({
+        /**
+         * What the answer comes back as
+         */
+        value: runtime,
+        /**
+         * Shown in the list
+         */
+        label: runtime.title,
+        /**
+         * Shown next to the highlighted entry
+         */
+        hint: runtime.hint,
+      })),
+    )
+    return CliInterview.answered<Runtime>(answer)
   }
 
   /**

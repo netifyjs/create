@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from 'bun:test'
+import { setTimeout } from 'node:timers/promises'
 
 import {
   InboundHandlerAdapter,
@@ -72,7 +73,7 @@ test('chats and moves on their lanes and notices the server hang up', async (): 
     },
   )
   client.move(3, 4)
-  while (heard.length < 2) await Bun.sleep(5)
+  while (heard.length < 2) await setTimeout(5)
   client.say('bye')
   await client.closed
   await client.close()
