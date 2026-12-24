@@ -66,8 +66,15 @@ test('writes a starter with its name, packages and gitignore', async (): Promise
     'bun run typecheck && bun run lint && bun --bun prettier --check . && bun test',
   )
 
+  expect<string | undefined>(manifest.scripts['inspect']).toBe(
+    'bunx @netifyjs/inspector src/index.ts',
+  )
+
   const bot = join(folder(), 'my-bot')
   await new Project(bot, starter('tcp', 'client'), Feature.all).write(versions)
+  expect<string>(
+    await Bun.file(join(bot, 'package.json')).text(),
+  ).not.toContain('inspect')
   expect<string>(await Bun.file(join(bot, 'src', 'index.ts')).text()).toContain(
     'ChatClient',
   )
@@ -95,6 +102,7 @@ test('leaves out the extras nobody picked', async (): Promise<void> => {
     dev: 'bun --watch src/index.ts',
     start: 'bun src/index.ts',
     typecheck: 'bun --bun tsc --noEmit',
+    inspect: 'bunx @netifyjs/inspector src/index.ts',
     check: 'bun run typecheck',
   })
   expect<string[]>(Object.keys(manifest.devDependencies)).toEqual([

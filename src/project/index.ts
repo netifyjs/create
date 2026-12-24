@@ -43,6 +43,12 @@ export class Project {
   )
 
   /**
+   * Command that opens a server in the inspector
+   */
+  private static readonly inspect: string =
+    'bunx @netifyjs/inspector src/index.ts'
+
+  /**
    * Absolute folder it goes in
    */
   public readonly directory: string
@@ -148,6 +154,10 @@ export class Project {
       }
 
       manifest.dependencies[dependency] = `^${version}`
+    }
+
+    if (this.template.kind === 'server') {
+      manifest.scripts['inspect'] = Project.inspect
     }
 
     await this.tooling(manifest)
