@@ -87,6 +87,10 @@ export default defineConfig(
        * Generics stay explicit even when they match the default
        */
       '@typescript-eslint/no-unnecessary-type-arguments': 'off',
+      /**
+       * Callback parameters keep their types
+       */
+      '@typescript-eslint/no-unnecessary-type-annotations': 'off',
     },
   },
   prettier,
