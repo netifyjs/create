@@ -58,11 +58,14 @@ export class CliArguments {
    * Reads flags and arguments
    */
   public parse(): CliOptions {
+    const separator = this.args.indexOf('--')
     const { values, positionals } = parseArgs({
       /**
-       * What was typed, minus the separator Bun passes on
+       * What was typed, minus the first separator that Bun passes on
        */
-      args: this.args.filter((arg: string): boolean => arg !== '--'),
+      args: this.args.filter(
+        (_arg: string, index: number): boolean => index !== separator,
+      ),
       /**
        * The folder comes without a flag
        */

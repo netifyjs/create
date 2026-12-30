@@ -20,7 +20,7 @@ export class ChatClient {
   public static readonly maxResponseLength: number = 64 * 1024
 
   /**
-   * Milliseconds to wait for the connection
+   * Milliseconds to wait for the connection, and then for the upgrade
    */
   public static readonly connectTimeout: number = 10_000
 
@@ -77,7 +77,14 @@ export class ChatClient {
         port: ChatClient.port(address),
       })
 
-    await chat.ready
+    const deadline = setTimeout((): void => {
+      void channel.close()
+    }, ChatClient.connectTimeout)
+
+    const error = await chat.ready
+    clearTimeout(deadline)
+    if (error !== null) throw error
+
     return new ChatClient(channel)
   }
 

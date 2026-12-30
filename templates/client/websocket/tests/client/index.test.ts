@@ -40,7 +40,7 @@ afterEach(async (): Promise<void> => {
   )
 })
 
-test('upgrades, sends messages, hears the answers and notices the close', async (): Promise<void> => {
+const listen = async (): Promise<WebSocketServer> => {
   const server = await new WebSocketBootstrap()
     .options({ path: '/chat' })
     .childHandler((channel: WebSocketChannel): void => {
@@ -48,6 +48,11 @@ test('upgrades, sends messages, hears the answers and notices the close', async 
     })
     .bind({ hostname: '127.0.0.1', port: 0 })
   servers.push(server)
+  return server
+}
+
+test('upgrades, sends messages, hears the answers and notices the close', async (): Promise<void> => {
+  const server = await listen()
   const heard: string[] = []
 
   const client = await ChatClient.connect(
@@ -61,4 +66,16 @@ test('upgrades, sends messages, hears the answers and notices the close', async 
   await client.closed
 
   expect<string[]>(heard).toEqual(['you said hello', 'you said bye'])
+})
+
+test('says why the server refused the upgrade', async (): Promise<void> => {
+  const { port } = await listen()
+  const refused = ChatClient.connect(
+    `ws://127.0.0.1:${String(port)}/nowhere`,
+    (): void => undefined,
+  )
+
+  await expect<Promise<ChatClient>>(refused).rejects.toThrow(
+    'Status is unexpected',
+  )
 })

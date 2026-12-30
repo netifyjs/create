@@ -16,9 +16,9 @@ export type Listener = (text: string) => void
  */
 export class ChatHandler extends InboundHandlerAdapter<unknown> {
   /**
-   * Settles once the upgrade is done
+   * Settles once the upgrade is done, with the error if it failed
    */
-  public readonly ready: Promise<undefined>
+  public readonly ready: Promise<Error | null>
 
   /**
    * Where the messages go
@@ -28,7 +28,12 @@ export class ChatHandler extends InboundHandlerAdapter<unknown> {
   /**
    * Settles ready
    */
-  private readonly upgraded: (value: undefined) => void
+  private readonly settle: (error: Error | null) => void
+
+  /**
+   * Whether the upgrade is still going
+   */
+  private isWaiting: boolean
 
   /**
    * @param listener where the messages go
@@ -36,9 +41,10 @@ export class ChatHandler extends InboundHandlerAdapter<unknown> {
   public constructor(listener: Listener) {
     super()
 
-    const { promise, resolve } = Promise.withResolvers<undefined>()
+    const { promise, resolve } = Promise.withResolvers<Error | null>()
     this.ready = promise
-    this.upgraded = resolve
+    this.settle = resolve
+    this.isWaiting = true
     this.listener = listener
   }
 
@@ -56,7 +62,37 @@ export class ChatHandler extends InboundHandlerAdapter<unknown> {
       return
     }
 
-    this.upgraded(undefined)
+    this.isWaiting = false
+    this.settle(null)
+  }
+
+  /**
+   * Notices a server that hangs up early
+   * @param context the connection
+   */
+  public override channelInactive(context: HandlerContext): void {
+    queueMicrotask((): void => {
+      this.settle(new Error('Connection closed'))
+    })
+
+    context.fireChannelInactive()
+  }
+
+  /**
+   * Notices a server that refuses the upgrade
+   * @param context the connection
+   * @param error what went wrong
+   */
+  public override exceptionCaught(
+    context: HandlerContext,
+    error: unknown,
+  ): void {
+    if (!this.isWaiting) {
+      context.fireExceptionCaught(error)
+      return
+    }
+
+    this.settle(error instanceof Error ? error : new Error(String(error)))
   }
 
   /**
