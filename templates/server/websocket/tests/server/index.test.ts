@@ -84,17 +84,17 @@ afterEach(async (): Promise<void> => {
 test('passes a message on to everyone but the sender', async (): Promise<void> => {
   const server = await ChatServer.start(0)
   running.push(server)
-  const ada = await Client.connect(server.url)
-  const bob = await Client.connect(server.url)
+  const ben = await Client.connect(server.url)
+  const tom = await Client.connect(server.url)
   while (server.people < 2) await setTimeout(5)
 
-  ada.say('hello')
-  await bob.hears(1)
+  ben.say('hello')
+  await tom.hears(1)
 
-  expect<string[]>(bob.heard).toHaveLength(1)
-  expect<string | undefined>(bob.heard[0]).toMatch(/^\[#\d+\] hello$/)
-  expect<string[]>(ada.heard).toEqual([])
+  expect<string[]>(tom.heard).toHaveLength(1)
+  expect<string | undefined>(tom.heard[0]).toMatch(/^\[#\d+\] hello$/)
+  expect<string[]>(ben.heard).toEqual([])
 
-  ada.close()
-  bob.close()
+  ben.close()
+  tom.close()
 })
